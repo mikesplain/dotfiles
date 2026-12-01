@@ -38,7 +38,6 @@ in
       "gh"
       "gitui"
       "hashcat"
-      "hcxtools"
       "ipcalc"
       "k9s"
       "logdy"
