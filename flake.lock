@@ -115,11 +115,11 @@
     "homebrew-brew": {
       "flake": false,
       "locked": {
-        "lastModified": 1796658261,
-        "narHash": "sha256-MSaxMawzkh2g0wk7W9SdVhT5KoYUhpNtAtCY8CmNFpI=",
+        "lastModified": 1796721640,
+        "narHash": "sha256-4agqKcNODnIOgJ/4oUk75/j8OqS+0jL9Q1akyI5FfWw=",
         "owner": "Homebrew",
         "repo": "brew",
-        "rev": "80d61bb6f2b3fcd63005e14c4bd5752ca7a81cf1",
+        "rev": "a90e60b7ab6acf063fd586d4cf4236f0103c0639",
         "type": "github"
       },
       "original": {
@@ -131,11 +131,11 @@
     "homebrew-cask": {
       "flake": false,
       "locked": {
-        "lastModified": 1796661619,
-        "narHash": "sha256-Klr2d6+OYuI4dpApGBxakd/L4C0yFeJhNdU7LiUoLYs=",
+        "lastModified": 1796721617,
+        "narHash": "sha256-F1ZtQDk1NpW8D3u3JQmlmguFXCK7b9cnswnjJGH6FBg=",
         "owner": "homebrew",
         "repo": "homebrew-cask",
-        "rev": "4b1255c2995d0bc30ad4e87375da8e695165410c",
+        "rev": "21b8df650a57fff448ef8035b95fa7a83131819a",
         "type": "github"
       },
       "original": {
@@ -147,11 +147,11 @@
     "homebrew-core": {
       "flake": false,
       "locked": {
-        "lastModified": 1796663839,
-        "narHash": "sha256-LAsfCXcoWu25f3F1aLY+HsBCi4kJpAHYxAI0dbrnPuQ=",
+        "lastModified": 1796716201,
+        "narHash": "sha256-6i0Lc6b77Ly8qnfbpip82QpHybM6flkafoeJBkj+fkY=",
         "owner": "homebrew",
         "repo": "homebrew-core",
-        "rev": "b2dd13fd67905bb0930aef06ee8c115ef6fc797e",
+        "rev": "40282308baf83e7dab3e4a52f3e281c74afa8e4a",
         "type": "github"
       },
       "original": {
@@ -269,11 +269,11 @@
         "nixpkgs": "nixpkgs_2"
       },
       "locked": {
-        "lastModified": 1796664856,
-        "narHash": "sha256-CgO6AMggHKZAMlgjrWh9O84ibVw3K6vQVwrBXVaC3+A=",
+        "lastModified": 1796727443,
+        "narHash": "sha256-YMnk0Lep6ON4o9MqKLnsXUexWoO8TwH+7XqJdRmVpzI=",
         "owner": "nix-community",
         "repo": "NUR",
-        "rev": "b4d929e6d9bd40bed37573ccf98bdb38f7c22d51",
+        "rev": "828b253a7259af08203a400124fa61e4d11dd138",
         "type": "github"
       },
       "original": {
