@@ -5,7 +5,7 @@ ssh/known_hosts
 ssh/google*
 ssh/*Github
 secrets
-darwin/local-flake-target
+local.d/
 rbenv/*/
 .DS_Store
 

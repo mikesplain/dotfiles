@@ -44,7 +44,7 @@
       c = "code .";
       # MCP credentials are loaded by codex-mcp-session-env, not by the CLI shell.
       codex = "command codex --yolo";
-      cline = "set -a; source /Users/msplain/.config/codex/.env; set +a; command npx kanban";
+      cline = "set -a; source $HOME/.config/codex/.env; set +a; command npx kanban";
       opencode = "GITHUB_PAT_TOKEN=$(gh auth token) command opencode";
       o = "opencode";
     };
@@ -142,34 +142,19 @@
 
             eval "$(mise activate zsh)"
 
-            darwin_flake_target() {
-              local target="$1"
-              local repo_dir="''${2:-$HOME/.dotfiles}"
-              local target_file="$repo_dir/darwin/local-flake-target"
-
-              if [[ -n "$target" ]]; then
-                print -r -- "$target"
-                return 0
-              fi
-
-              if [[ -f "$target_file" ]]; then
-                target=$(grep -Ev '^[[:space:]]*(#|$)' "$target_file" | head -n 1)
-                if [[ -n "$target" ]]; then
-                  print -r -- "$target"
-                  return 0
-                fi
-              fi
-
-              echo "No default Darwin flake target configured." >&2
-              echo "Pass a target like 'switch darwin-arm64' or create $target_file." >&2
-              return 1
-            }
-
-            # Switch to the current flake
+            # Switch to the current flake. With no target, uses the machine-local
+            # configuration in ~/.dotfiles/local.d (see local.d.example/).
             switch() {
-              local target
-              target=$(darwin_flake_target "$1") || return 1
-              sudo darwin-rebuild switch --flake ".#''${target}"
+              local repo_dir="$HOME/.dotfiles"
+              local target="''${1:-local}"
+              local -a flags=()
+              if [[ -d "$repo_dir/local.d" ]]; then
+                flags+=(--override-input local "path:$repo_dir/local.d")
+              elif [[ "$target" == local ]]; then
+                echo "No $repo_dir/local.d; copy local.d.example or pass a target like 'switch darwin-arm64'." >&2
+                return 1
+              fi
+              sudo darwin-rebuild switch --flake "$repo_dir#''${target}" "''${flags[@]}"
             }
 
             # Approve + merge latest successful flake update PR and pull locally.
@@ -391,9 +376,6 @@
                 printf 'Updated %d file(s)\n' "$updates"
               fi
             }
-
-            # Cisco Specific Stuff
-            [[ -f $HOME/.zshrc-cisco ]] && source $HOME/.zshrc-cisco
 
             # Clear the screen and scrollback buffer
             function clear-screen-and-scrollback() {

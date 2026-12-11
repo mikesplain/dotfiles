@@ -160,6 +160,18 @@
         "type": "github"
       }
     },
+    "local": {
+      "flake": false,
+      "locked": {
+        "path": "./local.d.example",
+        "type": "path"
+      },
+      "original": {
+        "path": "./local.d.example",
+        "type": "path"
+      },
+      "parent": []
+    },
     "mikesplain-homebrew-omlx": {
       "flake": false,
       "locked": {
@@ -290,6 +302,7 @@
         "homebrew-brew": "homebrew-brew",
         "homebrew-cask": "homebrew-cask",
         "homebrew-core": "homebrew-core",
+        "local": "local",
         "mikesplain-homebrew-omlx": "mikesplain-homebrew-omlx",
         "modem-homebrew-tap": "modem-homebrew-tap",
         "nix-darwin": "nix-darwin",

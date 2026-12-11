@@ -48,6 +48,13 @@
       url = "github:homebrew/homebrew-cask";
       flake = false;
     };
+    # Machine-local modules and settings. `switch` overrides this with the
+    # untracked ~/.dotfiles/local.d; the tracked example keeps CI and fresh
+    # clones building.
+    local = {
+      url = "path:./local.d.example";
+      flake = false;
+    };
     xykong-tap = {
       url = "github:xykong/homebrew-tap";
       flake = false;
@@ -71,12 +78,32 @@
       # Helper function to create user
       mkUser = username: { name = username; };
 
+      # local.d/{darwin,home}/*.nix are ordinary modules, loaded in name order
+      # (10-machine.nix before 20-work.nix), like an nginx conf.d directory.
+      localModules =
+        kind:
+        let
+          dir = "${inputs.local}/${kind}";
+        in
+        if builtins.pathExists dir then
+          map (name: "${dir}/${name}") (
+            builtins.sort builtins.lessThan (
+              builtins.filter (nixpkgs.lib.hasSuffix ".nix") (builtins.attrNames (builtins.readDir dir))
+            )
+          )
+        else
+          [ ];
+
+      # local.d/machine.nix describes this machine for the `local` target.
+      localMachine = import "${inputs.local}/machine.nix";
+
       # Creates a Darwin configuration with the given parameters
       mkDarwinSystem =
         {
           system,
           osVersion,
           username,
+          hostname ? null,
         }:
         let
           user = mkUser username;
@@ -109,6 +136,16 @@
           modules = [
             # Core system config
             ./darwin
+          ]
+          ++ localModules "darwin"
+          ++ nixpkgs.lib.optional (hostname != null) {
+            networking = {
+              hostName = hostname;
+              computerName = hostname;
+              localHostName = hostname;
+            };
+          }
+          ++ [
 
             # Home Manager module
             home-manager.darwinModules.home-manager
@@ -127,7 +164,7 @@
                   user = user;
                 };
                 users.${username} = {
-                  imports = [ ./home ];
+                  imports = [ ./home ] ++ localModules "home";
                 };
               };
 
@@ -146,7 +183,14 @@
         darwin-arm64 = mkDarwinSystem {
           system = "aarch64-darwin";
           osVersion = "26";
-          username = "msplain";
+          username = "mike";
+        };
+
+        # This machine, as described by local.d/machine.nix.
+        local = mkDarwinSystem {
+          inherit (localMachine) system username;
+          osVersion = localMachine.osVersion or "26";
+          hostname = localMachine.hostname or null;
         };
 
         darwin-x86_64 = mkDarwinSystem {

@@ -4,7 +4,7 @@ k9s:
   readOnly: false
   noExitOnCtrlC: false
   liveViewAutoRefresh: true
-  screenDumpDir: /Users/msplain/Library/Application Support/k9s/screen-dumps
+  screenDumpDir: "@HOME@/Library/Application Support/k9s/screen-dumps"
   portForwardAddress: localhost
   skipLatestRevCheck: false
   disablePodCounting: false

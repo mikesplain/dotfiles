@@ -1,22 +1,18 @@
 {
-  inputs,
+  config,
   pkgs,
   lib,
   ...
 }:
 let
-  # GitHub accounts. Repositories authenticate over HTTPS with tokens from the
-  # GitHub CLI (`gh auth login` once per account); the credential username
-  # selects which account's token is used.
-  personalAccount = "mikesplain";
-  managedAccount = "msplain_cisco";
+  cfg = config.dotfiles;
 
   # Git credential helper that returns the stored `gh` token for the requested
   # username. `gh auth git-credential` only serves the active account, which
   # would push to every organization as whichever account was switched to last.
   ghCredential = pkgs.writeShellScript "git-credential-gh-account" ''
     [ "$1" = get ] || exit 0
-    user=${personalAccount}
+    user=${cfg.github.defaultAccount}
     while IFS='=' read -r key value; do
       [ -z "$key" ] && break
       [ "$key" = username ] && user="$value"
@@ -26,40 +22,57 @@ let
     printf 'username=%s\npassword=%s\n' "$user" "$token"
   '';
 
-  # Commits are signed with SSH keys held in 1Password. Public keys only; the
-  # private halves never leave the 1Password agent.
-  signingKeys = {
-    personal = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGvzmRdlx7fXEkn/ItH+xiwQc2jv/wkOJFLCOzPjzbLH";
-    work = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN6W4zbb1kZzQOu1ih0nySzLebb2EUp+XpV0a1lkNRiC";
-  };
-
-  identity = email: key: {
-    user = {
-      inherit email;
-      signingkey = "key::${key}";
-    };
-    commit.gpgsign = true;
+  githubCredential = {
+    # Reset inherited helpers (osxkeychain) so stale tokens are never used.
+    helper = [
+      ""
+      "${ghCredential}"
+    ];
+    username = cfg.github.defaultAccount;
   };
 
   # includeIf matches stored remote URLs before insteadOf rewrites them, so
   # cover the HTTPS form and pasted SSH forms of each organization.
-  githubIncludes =
-    contents: organizations:
+  identityIncludes =
+    identity:
     lib.concatMap (
       organization:
       map
         (prefix: {
           condition = "hasconfig:remote.*.url:${prefix}${organization}/**";
-          inherit contents;
+          contents = {
+            user = {
+              inherit (identity) email;
+              signingkey = "key::${identity.signingKey}";
+            };
+            commit.gpgsign = true;
+          };
         })
         [
           "https://github.com/"
           "git@github.com:"
           "ssh://git@github.com/"
         ]
-    ) organizations;
+    ) identity.organizations;
 in
 {
+  # GitHub repositories authenticate over HTTPS with tokens from the GitHub CLI
+  # (`gh auth login` once per account). Commits are signed with SSH keys held in
+  # 1Password; only public keys appear here.
+  dotfiles = {
+    github.defaultAccount = "mikesplain";
+    git.identities.personal = {
+      email = "mike.splain@gmail.com";
+      signingKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIGvzmRdlx7fXEkn/ItH+xiwQc2jv/wkOJFLCOzPjzbLH";
+      organizations = [
+        "mikesplain"
+        "kubernetes"
+        "homebrew"
+      ];
+    };
+    onePassword.sshKeys = [ "Personal Git Signing" ];
+  };
+
   programs.git = {
     enable = true;
     lfs.enable = true;
@@ -158,23 +171,13 @@ in
         "ssh://git@github.com/"
       ];
       credential = {
-        "https://github.com" = {
-          # Reset inherited helpers (osxkeychain) so stale tokens are never used.
-          helper = [
-            ""
-            "${ghCredential}"
-          ];
-          username = personalAccount;
-        };
-        "https://gist.github.com" = {
-          helper = [
-            ""
-            "${ghCredential}"
-          ];
-          username = personalAccount;
-        };
-        "https://github.com/cisco-aispg".username = managedAccount;
-      };
+        "https://github.com" = githubCredential;
+        "https://gist.github.com" = githubCredential;
+      }
+      // lib.mapAttrs' (
+        organization: account:
+        lib.nameValuePair "https://github.com/${organization}" { username = account; }
+      ) cfg.github.organizationAccounts;
       gpg = {
         format = "ssh";
         ssh.program =
@@ -217,16 +220,7 @@ in
     includes = [
       { path = "~/.additional_gitconfig"; }
     ]
-    ++ githubIncludes (identity "mike.splain@gmail.com" signingKeys.personal) [
-      personalAccount
-      "kubernetes"
-      "homebrew"
-    ]
-    ++ githubIncludes (identity "msplain@cisco.com" signingKeys.work) [
-      "RobustIntelligence"
-      "cisco-sbg"
-      "cisco-aispg"
-    ];
+    ++ lib.concatMap identityIncludes (lib.attrValues cfg.git.identities);
   };
 
   xdg.configFile."hunk/config.toml".text = ''

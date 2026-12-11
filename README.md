@@ -27,20 +27,21 @@ Opinionated `nix-darwin` and Home Manager configuration for bringing a clean mac
 
    Use `darwin-arm64` for Apple Silicon machines and `darwin-x86_64` for Intel machines.
 
-4. Optionally set a private default target on each machine so the `switch` shell helper can stay host-agnostic:
+4. Describe the machine and any private settings in the untracked `local.d/` directory:
 
    ```bash
-   cp darwin/local-flake-target.example darwin/local-flake-target
-   $EDITOR darwin/local-flake-target
+   cp -R local.d.example local.d
+   $EDITOR local.d/machine.nix
    ```
 
-5. For day-to-day updates after the initial activation:
+   See [Machine-Local Configuration](#machine-local-configuration).
+
+5. For day-to-day updates after the initial activation, `switch` builds the `local` target from `local.d/`:
 
    ```bash
-   switch
+   switch                # this machine, from local.d/
+   switch darwin-arm64   # a public target, still applying local.d/ modules
    ```
-
-   You can also continue to use `darwin-rebuild switch --flake .#darwin-arm64` explicitly.
 
 6. Drop into the development shell whenever you need project tooling (`nixfmt`, `prettier`, git hooks, etc.):
 
@@ -64,6 +65,7 @@ home/                 # Home Manager modules (per-user programs, services, dotfi
   programs.nix        # CLI and application enablement
   shell.nix           # Shell environment (zsh, completions)
   tmux.nix            # Tmux defaults and theme
+local.d.example/       # Template for the untracked, machine-local local.d/
 templates/            # Reusable text assets (k9s config)
 scripts/              # One-off maintenance scripts
 devshell.nix          # Development shell definition for contributors
@@ -79,17 +81,38 @@ bootstrap.sh          # Convenience script for bootstrapping fresh machines
 - `pre-commit run --all-files` — Lint and format Nix and text assets to match CI.
 - `nix flake update` — Refresh inputs and rewrite `flake.lock` when bumping dependencies.
 
+## Machine-Local Configuration
+
+Anything private (machine names, work accounts, emails, keys) lives in
+`local.d/`, which is gitignored. It is wired in as the `local` flake input:
+the tracked `local.d.example/` is the default, and `switch` overrides it with
+`--override-input local path:~/.dotfiles/local.d`.
+
+```text
+local.d/
+  machine.nix        # { system, username, hostname? } for the `local` target
+  home/*.nix         # Home Manager modules, loaded in name order
+  darwin/*.nix       # nix-darwin modules, loaded in name order
+```
+
+Modules can set anything, plus the `dotfiles.*` options in `home/options.nix`
+(extra GitHub accounts, commit identities, 1Password SSH agent items). See
+`local.d.example/home/20-work.nix.example`. Keep a copy of `local.d/` somewhere
+safe; it is not in git.
+
 ## GitHub Authentication and Signing
 
 Git talks to GitHub over HTTPS using tokens stored by the GitHub CLI. Log in
-once per account: `gh auth login` as `mikesplain` (personal, `cisco-sbg`,
-`RobustIntelligence`) and as `msplain_cisco` (`cisco-aispg`). `home/git.nix`
-picks the account per organization, so the active `gh` account does not matter.
+with `gh auth login` once per account. The default account is set in
+`home/git.nix`; organizations that need another account are mapped in
+`dotfiles.github.organizationAccounts`, so the active `gh` account does not
+matter.
 
-Commits are signed with SSH keys held in 1Password (`op-ssh-sign`). The public
-keys and the email for each organization live in `home/git.nix`; to rotate a
-key, replace it in 1Password, update `signingKeys`, and upload the new public
-key with `gh ssh-key add --type signing` on each account that uses it.
+Commits are signed with SSH keys held in 1Password (`op-ssh-sign`). Each
+identity in `dotfiles.git.identities` has an email, a public signing key and
+the organizations that use it. To rotate a key, replace it in 1Password, update
+`signingKey`, and upload the new public key with
+`gh ssh-key add --type signing` on each account that uses it.
 
 Convert older SSH or alias remotes with `scripts/migrate-git-remotes.sh`
 (dry run) and then `scripts/migrate-git-remotes.sh --apply`.

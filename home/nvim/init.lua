@@ -295,7 +295,7 @@ if ok_lint then
     nix = { "statix" },
   }
 
-  local lint_group = vim.api.nvim_create_augroup("msplain_lint", { clear = true })
+  local lint_group = vim.api.nvim_create_augroup("dotfiles_lint", { clear = true })
   vim.api.nvim_create_autocmd("BufWritePost", {
     group = lint_group,
     callback = function()
@@ -401,7 +401,7 @@ enable_lsp("html", { on_attach = on_attach })
 enable_lsp("cssls", { on_attach = on_attach })
 enable_lsp("terraformls", { on_attach = on_attach })
 
-local group = vim.api.nvim_create_augroup("msplain_filetypes", { clear = true })
+local group = vim.api.nvim_create_augroup("dotfiles_filetypes", { clear = true })
 vim.api.nvim_create_autocmd("FileType", {
   pattern = { "python" },
   callback = function()

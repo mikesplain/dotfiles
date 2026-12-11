@@ -1,0 +1,24 @@
+# Rename to 20-work.nix in local.d/home/. Every *.nix file in local.d/home/ is a
+# Home Manager module; local.d/darwin/ holds nix-darwin modules.
+{ lib, ... }:
+{
+  dotfiles = {
+    # Organizations that authenticate with a different `gh` account than the
+    # default one. Log in to it once with `gh auth login`.
+    github.organizationAccounts.example-corp = "me_example-corp";
+
+    git.identities.work = {
+      email = "me@example.com";
+      signingKey = "ssh-ed25519 AAAA...";
+      organizations = [ "example-corp" ];
+    };
+
+    # 1Password item holding the work signing key.
+    onePassword.sshKeys = [ "Work Git Signing" ];
+  };
+
+  # Extra shell setup that should stay off the public repo.
+  programs.zsh.initContent = lib.mkAfter ''
+    [[ -f $HOME/.zshrc-work ]] && source $HOME/.zshrc-work
+  '';
+}
