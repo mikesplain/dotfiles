@@ -26,10 +26,7 @@
   programs.ssh = {
     enable = true;
     enableDefaultConfig = false; # Disable deprecated default config
-    includes = [
-      "config.d/*"
-      "1Password/config"
-    ];
+    includes = [ "config.d/*" ];
 
     settings = {
       "*.brew.sh" = {
@@ -51,32 +48,6 @@
 
       "bastion.*" = {
         ForwardAgent = true;
-      };
-
-      # GitHub authentication must select an account before the repository path
-      # reaches GitHub. Bookmark ssh://git@github-{personal,work,managed} on each
-      # corresponding key in 1Password and enable generated SSH config files.
-      # The included 1Password/config supplies the matching public key; do not pin
-      # generated fingerprints here. IdentityFile none suppresses default files
-      # when a bookmark is missing, while retaining keys from the earlier include.
-      "github-personal github-work github-managed" = {
-        # Use the standard SSH endpoint; the work VPN resets SSH on port 443.
-        HostName = "github.com";
-        Port = 22;
-        HostKeyAlias = "github.com";
-        ConnectTimeout = 10;
-        ConnectionAttempts = 1;
-        User = "git";
-        IdentitiesOnly = true;
-        IdentityFile = "none";
-        # Avoid sharing authenticated connections between GitHub identities.
-        ControlMaster = "no";
-        ControlPath = "none";
-      };
-
-      "github.com" = {
-        User = "git";
-        ControlMaster = "no";
       };
 
       # This won't work in most cases because this requires the public key to already be on the instance and we don't use keys.
