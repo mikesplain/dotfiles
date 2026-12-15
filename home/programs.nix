@@ -83,6 +83,8 @@
   };
 
   # Terminal emulators
+  xdg.configFile."rex/init.lua".source = ./rex/init.lua;
+
   programs.ghostty = {
     enable = true;
     package = null; # Managed via Homebrew cask instead for faster updates
