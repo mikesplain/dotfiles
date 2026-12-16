@@ -85,6 +85,13 @@
   # Terminal emulators
   xdg.configFile."rex/init.lua".source = ./rex/init.lua;
 
+  targets.darwin.defaults."com.superlogical.rex" = {
+    "Workspace.appearance" = "system";
+    "Workspace.darkThemeID" = "midnight-tundra";
+    "Workspace.interfaceStyle" = "useTheme";
+    "Workspace.lightThemeID" = "merino-light";
+  };
+
   programs.ghostty = {
     enable = true;
     package = null; # Managed via Homebrew cask instead for faster updates
