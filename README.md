@@ -81,6 +81,14 @@ bootstrap.sh          # Convenience script for bootstrapping fresh machines
 - `pre-commit run --all-files` — Lint and format Nix and text assets to match CI.
 - `nix flake update` — Refresh inputs and rewrite `flake.lock` when bumping dependencies.
 
+## Rex
+
+Run `switch` to install `rex-app` through Homebrew and have Home Manager link
+[`home/rex/init.lua`](home/rex/init.lua) to `~/.config/rex/init.lua`. On first
+activation, Home Manager backs up an existing regular file as `init.lua.backup`.
+For later edits, change the repository copy, run `switch`, and run
+`rex config reload` on the machine running the Rex server.
+
 ## Machine-Local Configuration
 
 Anything private (machine names, work accounts, emails, keys) lives in
