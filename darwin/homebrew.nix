@@ -79,6 +79,7 @@ in
       "obsidian"
       "passepartout"
       #"ollama-app"
+      "rex-app"
       "session-manager-plugin"
       "shottr"
       "spotify"
