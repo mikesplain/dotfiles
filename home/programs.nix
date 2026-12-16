@@ -90,6 +90,11 @@
     "Workspace.darkThemeID" = "midnight-tundra";
     "Workspace.interfaceStyle" = "useTheme";
     "Workspace.lightThemeID" = "merino-light";
+    "Workspace.terminalCopyOnSelect" = true;
+    "Workspace.terminalFontPointSize" = 13.0;
+    "Workspace.terminalSmoothScrolling" = true;
+    "Workspace.toolbarBehavior" = "onHover";
+    "rex.agents.names-sessions" = true;
   };
 
   programs.ghostty = {

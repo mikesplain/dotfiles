@@ -89,9 +89,9 @@ activation, Home Manager backs up an existing regular file as `init.lua.backup`.
 For later edits, change the repository copy, run `switch`, and run
 `rex config reload` on the machine running the Rex server.
 
-Home Manager also sets the Rex Mac app to follow macOS appearance, using
-Midnight Tundra in dark mode and Merino Light in light mode. Quit and reopen
-the Rex app after `switch` to load these preferences.
+Home Manager also applies Rex preferences for appearance, terminal text size,
+copy on select, smooth scrolling, toolbar visibility, and agent session naming.
+Quit and reopen the Rex app after `switch` to load these preferences.
 
 ## Machine-Local Configuration
 
