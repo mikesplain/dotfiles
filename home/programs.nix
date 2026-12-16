@@ -86,10 +86,21 @@
   xdg.configFile."rex/init.lua".source = ./rex/init.lua;
 
   targets.darwin.defaults."com.superlogical.rex" = {
+    "Workspace.activityGrouping" = "priority";
+    "Workspace.activityGroupingResetToPriority" = true;
     "Workspace.appearance" = "system";
     "Workspace.darkThemeID" = "midnight-tundra";
+    "Workspace.inactivePaneFadeMode" = "both";
     "Workspace.interfaceStyle" = "useTheme";
     "Workspace.lightThemeID" = "merino-light";
+    "Workspace.paneDensity" = "comfortable";
+    "Workspace.sidebarCollapsed" = false;
+    "Workspace.sidebarPosition" = "left";
+    "Workspace.sidebarShowsActivity" = false;
+    "Workspace.sidebarWidth" = 332.0;
+    "Workspace.tabBarEdge" = "bottom";
+    "Workspace.tabIconTintMode" = "off";
+    "Workspace.tabStyle" = "vertical";
     "Workspace.terminalCopyOnSelect" = true;
     "Workspace.terminalFontPointSize" = 13.0;
     "Workspace.terminalSmoothScrolling" = true;
