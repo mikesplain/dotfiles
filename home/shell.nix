@@ -175,6 +175,7 @@
 
               (
                 cd "$repo_dir" || exit 1
+                export GH_REPO=mikesplain/dotfiles
 
                 if ! gh auth switch --user mikesplain; then
                   echo "Failed to switch gh auth to mikesplain" >&2
@@ -213,7 +214,7 @@
                       exit 1
                     fi
                   else
-                    if ! pr_fields=$(gh pr list --state open --head "$pr_arg" --json number,url --jq 'if length == 0 then "" else .[0] | "\(.number)\t\(.url)" end'); then
+                    if ! pr_fields=$(gh pr list --state open --head "$pr_arg" --json number,url,isCrossRepository --jq 'map(select(.isCrossRepository == false)) | .[0] | select(. != null) | "\(.number)\t\(.url)"'); then
                       echo "Failed to list PRs for branch $pr_arg" >&2
                       exit 1
                     fi
@@ -223,7 +224,7 @@
                     exit 1
                   fi
                 elif [[ "$run_branch" != "$default_branch" ]]; then
-                  if ! pr_fields=$(gh pr list --state open --head "$run_branch" --json number,url --jq 'if length == 0 then "" else .[0] | "\(.number)\t\(.url)" end'); then
+                  if ! pr_fields=$(gh pr list --state open --head "$run_branch" --json number,url,isCrossRepository --jq 'map(select(.isCrossRepository == false)) | .[0] | select(. != null) | "\(.number)\t\(.url)"'); then
                     echo "Failed to list PRs for branch $run_branch" >&2
                     exit 1
                   fi
@@ -234,18 +235,18 @@
                   IFS=$'\t' read -r pr_number pr_url <<< "$pr_fields"
                 else
                   local pr_list
-                  if ! pr_list=$(gh pr list --state open --limit 50 --json number,url,title,headRefName,author --jq '.[] | "\(.number)\t\(.url)\t\(.title)\t\(.headRefName)\t\(.author.login)"'); then
+                  if ! pr_list=$(gh pr list --state open --limit 50 --json number,url,title,headRefName,isCrossRepository --jq '.[] | select(.isCrossRepository == false) | "\(.number)\t\(.url)\t\(.title)\t\(.headRefName)"'); then
                     echo "Failed to list open PRs" >&2
                     exit 1
                   fi
                   if [[ -z "$pr_list" ]]; then
-                    echo "No open PRs found" >&2
+                    echo "No open PRs from $GH_REPO found" >&2
                     exit 1
                   fi
 
                   local -a candidates candidate_urls candidate_titles candidate_heads
-                  local pr_number_item pr_url_item pr_title_item pr_head_item pr_author_item
-                  while IFS=$'\t' read -r pr_number_item pr_url_item pr_title_item pr_head_item pr_author_item; do
+                  local pr_number_item pr_url_item pr_title_item pr_head_item
+                  while IFS=$'\t' read -r pr_number_item pr_url_item pr_title_item pr_head_item; do
                     local files
                     if ! files=$(gh pr view "$pr_number_item" --json files --jq '.files[].path'); then
                       echo "Failed to read files for PR $pr_number_item" >&2
@@ -283,26 +284,37 @@
                   exit 1
                 fi
 
-                local total_checks failing_checks
-                if ! total_checks=$(gh pr view "$pr_number" --json statusCheckRollup --jq '.statusCheckRollup | length'); then
-                  echo "Failed to read status checks for PR $pr_url" >&2
+                local pr_checks pr_head total_checks failing_checks
+                if ! pr_checks=$(gh pr view "$pr_number" --json state,isCrossRepository,headRefOid,statusCheckRollup --jq '
+                  select(.state == "OPEN" and .isCrossRepository == false)
+                  | select((.headRefOid // "") != "")
+                  | [
+                      .headRefOid,
+                      (.statusCheckRollup | length),
+                      (.statusCheckRollup | map(select(.status != "COMPLETED" or .conclusion != "SUCCESS")) | length)
+                    ]
+                  | @tsv
+                '); then
+                  echo "Failed to verify PR source and checks for $pr_url" >&2
                   exit 1
                 fi
+                if [[ -z "$pr_checks" ]]; then
+                  echo "Only open PRs from a branch in $GH_REPO can be merged: $pr_url" >&2
+                  exit 1
+                fi
+                IFS=$'\t' read -r pr_head total_checks failing_checks <<< "$pr_checks"
                 if [[ "$total_checks" -eq 0 ]]; then
                   echo "No status checks found for PR $pr_url" >&2
                   exit 1
                 fi
 
-                if ! failing_checks=$(gh pr view "$pr_number" --json statusCheckRollup --jq '[.statusCheckRollup[] | select(.status != "COMPLETED" or .conclusion != "SUCCESS")] | length'); then
-                  echo "Failed to evaluate checks for PR $pr_url" >&2
-                  exit 1
-                fi
                 if [[ "$failing_checks" -ne 0 ]]; then
                   echo "PR checks are not all green for $pr_url" >&2
                   exit 1
                 fi
 
-                gh pr review "$pr_number" --approve || exit 1
+                gh api --method POST "repos/$GH_REPO/pulls/$pr_number/reviews" \
+                  -f event=APPROVE -f commit_id="$pr_head" --silent || exit 1
 
                 local pr_state pr_automerge
                 if ! pr_state=$(gh pr view "$pr_number" --json state --jq '.state'); then
@@ -334,7 +346,7 @@
                   done
                 fi
 
-                gh pr merge "$pr_number" --merge || exit 1
+                gh pr merge "$pr_number" --merge --match-head-commit "$pr_head" || exit 1
                 git pull --ff-only || exit 1
               )
             }
