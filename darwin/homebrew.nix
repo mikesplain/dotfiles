@@ -84,7 +84,6 @@ in
       "shottr"
       "spotify"
       "stats"
-      "thaw"
       "tinycast"
       "vagrant"
       "virtualbox"
