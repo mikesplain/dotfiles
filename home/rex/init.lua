@@ -37,3 +37,7 @@ rex.bind("repeat/shift+k", "pane.resize", { amount = 2, direction = "up" })
 rex.bind("repeat/shift+l", "pane.resize", { amount = 2, direction = "right" })
 rex.bind("repeat/ctrl+h", "client.tab.previous")
 rex.bind("repeat/ctrl+l", "client.tab.next")
+
+-- rex native shortcuts: toggle the sidebar with cmd+s instead of the default cmd+/
+rex.unbind("cmd+/", "client.sidebar.toggle")
+rex.bind("cmd+s", "client.sidebar.toggle")
