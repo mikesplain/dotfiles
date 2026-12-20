@@ -33,20 +33,30 @@ jobs:
       - name: Validate Renovate JSON
         run: jq empty .github/renovate.json
 
+      # Self-hosted global config: `repositories` is a global-only option that
+      # Renovate warns about when present in repo-level config, so generate it
+      # here from the workflow context instead of storing it in .github/renovate.json.
+      # Do not move it back into the repo config (see #654, #874).
       - name: Generate Dry Run
         if: ${{ github.ref != 'refs/heads/main' }}
-        run: jq '.dryRun = "full"' .github/renovate.json > .github/renovate-dry-run.json
+        run: |
+          jq -n --arg repo "${{ github.repository }}" '{repositories: [$repo], dryRun: "full"}' > /tmp/renovate-global.json
 
       - name: Renovate - Dry Run
         uses: renovatebot/github-action@v48.0.3
         if: ${{ github.ref != 'refs/heads/main' }}
         with:
-          configurationFile: .github/renovate-dry-run.json
+          configurationFile: /tmp/renovate-global.json
           token: "x-access-token:${{ steps.generate_token.outputs.token }}"
+
+      - name: Generate global config
+        if: ${{ github.ref == 'refs/heads/main' }}
+        run: |
+          jq -n --arg repo "${{ github.repository }}" '{repositories: [$repo]}' > /tmp/renovate-global.json
 
       - name: Renovate
         uses: renovatebot/github-action@v48.0.3
         if: ${{ github.ref == 'refs/heads/main' }}
         with:
-          configurationFile: .github/renovate.json
+          configurationFile: /tmp/renovate-global.json
           token: "x-access-token:${{ steps.generate_token.outputs.token }}"
