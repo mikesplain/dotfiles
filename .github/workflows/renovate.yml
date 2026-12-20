@@ -35,7 +35,7 @@ jobs:
 
       - name: Generate Dry Run
         if: ${{ github.ref != 'refs/heads/main' }}
-        run: jq '.dryRun = "true"' .github/renovate.json > .github/renovate-dry-run.json
+        run: jq '.dryRun = "full"' .github/renovate.json > .github/renovate-dry-run.json
 
       - name: Renovate - Dry Run
         uses: renovatebot/github-action@v48.0.3
