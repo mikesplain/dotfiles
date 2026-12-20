@@ -3,6 +3,7 @@
   "gitAuthor": "Private Renovatebot <123456+private-renovatebot[bot]@users.noreply.github.com>",
   "configMigration": true,
   "forkProcessing": "disabled",
+  "repositories": ["mikesplain/dotfiles"],
   "prHourlyLimit": 20,
   "dependencyDashboard": true,
   "dependencyDashboardTitle": "Renovate Dashboard",
