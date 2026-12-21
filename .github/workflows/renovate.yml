@@ -43,7 +43,7 @@ jobs:
           jq -n --arg repo "${{ github.repository }}" '{repositories: [$repo], dryRun: "full"}' > /tmp/renovate-global.json
 
       - name: Renovate - Dry Run
-        uses: renovatebot/github-action@v48.0.3
+        uses: renovatebot/github-action@v48.0.4
         if: ${{ github.ref != 'refs/heads/main' }}
         with:
           configurationFile: /tmp/renovate-global.json
@@ -55,7 +55,7 @@ jobs:
           jq -n --arg repo "${{ github.repository }}" '{repositories: [$repo]}' > /tmp/renovate-global.json
 
       - name: Renovate
-        uses: renovatebot/github-action@v48.0.3
+        uses: renovatebot/github-action@v48.0.4
         if: ${{ github.ref == 'refs/heads/main' }}
         with:
           configurationFile: /tmp/renovate-global.json
