@@ -102,7 +102,7 @@
     "Workspace.tabIconTintMode" = "off";
     "Workspace.tabStyle" = "vertical";
     "Workspace.terminalCopyOnSelect" = true;
-    "Workspace.terminalFontPointSize" = 13.0;
+    "Workspace.terminalFontPointSize" = 15.0;
     "Workspace.terminalSmoothScrolling" = true;
     "Workspace.toolbarBehavior" = "onHover";
     "rex.agents.names-sessions" = true;
