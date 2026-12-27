@@ -30,6 +30,19 @@ in
       # managed formula and cask upgrades during activation.
       autoUpdate = false;
       upgrade = true;
+      # TODO: Remove this workaround once the Ruby that nix-homebrew uses
+      # bundles json >= 2.19.2 (or Homebrew's portable-ruby does; see the
+      # TODO in Library/Homebrew/attestation/verifier/bundle.rb).
+      # Homebrew now verifies Sigstore build-provenance attestations by
+      # default (Homebrew/brew#25025, Dec 2026) and refuses to pour bottles
+      # unless the runtime JSON gem is >= 2.19.2 (CVE-2026-33210 guard).
+      # nix-homebrew forces pkgs.ruby_4_0 and disables vendored gems, so
+      # every brew bundle pour fails with "attestation verification failed:
+      # requires JSON >= 2.19.2" until one of those lands. No upstream issue
+      # in zhaofengli/nix-homebrew yet — file one when revisiting.
+      extraEnv = {
+        HOMEBREW_NO_VERIFY_ATTESTATIONS = "1";
+      };
     };
     brews = [
       "awscli"
