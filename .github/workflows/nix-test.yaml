@@ -63,6 +63,18 @@ jobs:
             brew untap $(brew tap) || true
           fi
 
+          # Force-uninstalling can leave stale symlinks behind: the runner image
+          # preinstalls openssl@4 as an awscli dependency and links it into
+          # bin/. When nix-darwin reinstalls those formulae, `brew link` refuses
+          # to overwrite the stale symlink ("is a symlink belonging to ...") and
+          # recent Homebrew versions abort the whole bundle. Drop dangling
+          # symlinks left by the uninstall above so installs start clean.
+          brew_prefix="$(brew --prefix 2>/dev/null || true)"
+          if [ -n "$brew_prefix" ]; then
+            find "$brew_prefix/bin" "$brew_prefix/sbin" "$brew_prefix/opt" \
+              -type l ! -exec test -e {} \; -delete 2>/dev/null || true
+          fi
+
       - name: Test - Nix Run
         env:
           NIX_CONFIG: "access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}"
